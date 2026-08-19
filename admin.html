@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <link rel="manifest" href="./manifest.json">
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard - Learn with Unique Educate</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-storage-compat.js"></script>
+<style>
+body{display:block;background:#f4f6f9;padding-bottom:40px;margin:0}
+.admin-header{background:#1e3c72;color:#fff;padding:15px 16px;position:sticky;top:0;z-index:20;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.admin-header-row{max-width:900px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.admin-header h1{font-size:18px;margin:0}.admin-header p{font-size:11px;margin:4px 0 0;opacity:.85}
+.container{max-width:900px;margin:auto;padding:15px}
+.panel{background:#fff;border-radius:12px;padding:16px;margin-bottom:16px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.panel h2{font-size:17px;color:#1e3c72;margin:0 0 14px}
+.panel h3{font-size:14px;margin:15px 0 9px;color:#333}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.input,.select,.textarea{width:100%;box-sizing:border-box;padding:10px;border:1px solid #ccc;border-radius:7px;margin-bottom:9px;font-size:13px;background:#fff}
+.textarea{min-height:75px;resize:vertical}
+.btn{border:0;border-radius:7px;padding:10px 13px;font-size:13px;font-weight:600;margin:3px;cursor:pointer}
+.primary{background:#1e3c72;color:#fff}.danger{background:#d9534f;color:#fff}.secondary{background:#eef2f7;color:#1e3c72}
+.item{border:1px solid #e2e6ea;border-radius:9px;padding:12px;margin:8px 0;background:#fafbfc}
+.item-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.item h4{margin:0 0 5px;font-size:14px;color:#333}.item p{margin:3px 0;color:#666;font-size:11px;word-break:break-word}
+.actions{display:flex;flex-wrap:wrap;justify-content:flex-end;margin-top:8px}
+.question{border:1px solid #ddd;border-radius:8px;padding:10px;margin:8px 0;background:#fafafa}
+.question strong{font-size:12px}.small{font-size:11px;color:#777}.status{padding:8px;border-radius:7px;margin:8px 0;font-size:12px;display:none}.ok{background:#e9f7ef;color:#16794c}.err{background:#fdecec;color:#a11}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.item-top{display:block}}
+</style>
+</head>
+<body>
+
+<header class="admin-header">
+<div class="admin-header-row">
+<div><h1>⚙️ Admin Dashboard</h1><p id="admin-email">Admin verification...</p></div>
+<div><button class="btn secondary" onclick="location.href='home.html'">User Home</button><button class="btn danger" onclick="logoutAdmin()">Logout</button></div>
+</div>
+</header>
+
+<main class="container">
+<div id="status" class="status"></div>
+
+<section class="panel">
+<h2>📄 PDF / 🎥 Video Management</h2>
+<p class="small">यहीं से PDF और Video upload, edit और delete करें। File upload के अलावा direct URL भी दिया जा सकता है।</p>
+
+<div class="grid">
+<div>
+<label>Material Target</label>
+<select id="material-target" class="select" onchange="loadMaterials()">
+<option value="Class 1">Class 1</option><option value="Class 2">Class 2</option>
+<option value="Class 3">Class 3</option><option value="Class 4">Class 4</option>
+<option value="Class 5">Class 5</option><option value="Class 6">Class 6</option>
+<option value="Class 7">Class 7</option><option value="Class 8">Class 8</option>
+<option value="Class 9">Class 9</option><option value="Class 10">Class 10</option>
+<option value="Class 11">Class 11</option><option value="Class 12">Class 12</option>
+<option value="UPSC / SSC">UPSC / SSC</option><option value="Banking / Railway">Banking / Railway</option>
+</select>
+</div>
+<div>
+<label>Type</label>
+<select id="material-type" class="select" onchange="updateFileAccept()">
+<option value="pdf">📄 PDF</option><option value="video">🎥 Video</option>
+</select>
+</div>
+</div>
+
+<input id="material-title" class="input" placeholder="Material title">
+<input id="material-url" class="input" type="url" placeholder="PDF URL / YouTube या Video URL (optional)">
+<input id="material-file" class="input" type="file" onchange="updateFileAccept()">
+<button class="btn primary" id="material-save" onclick="saveMaterial()">Upload / Save Material</button>
+<button class="btn secondary" onclick="cancelMaterialEdit()">Clear</button>
+<div id="material-list"></div>
+</section>
+
+<section class="panel">
+<h2>📝 Mock Test Management</h2>
+<p class="small">Test title, target, समय और questions यहीं से create/edit/delete किए जा सकते हैं।</p>
+
+<div class="grid">
+<div>
+<label>Test Target</label>
+<select id="test-target" class="select">
+<option value="Class 1">Class 1</option><option value="Class 2">Class 2</option>
+<option value="Class 3">Class 3</option><option value="Class 4">Class 4</option>
+<option value="Class 5">Class 5</option><option value="Class 6">Class 6</option>
+<option value="Class 7">Class 7</option><option value="Class 8">Class 8</option>
+<option value="Class 9">Class 9</option><option value="Class 10">Class 10</option>
+<option value="Class 11">Class 11</option><option value="Class 12">Class 12</option>
+<option value="Math">Math</option><option value="Reasoning">Reasoning</option><option value="Full Mock">Full Mock</option>
+<option value="UPSC / SSC">UPSC / SSC</option><option value="Banking / Railway">Banking / Railway</option>
+</select>
+</div>
+<div>
+<label>Time (minutes)</label><input id="test-time" class="input" type="number" min="1" placeholder="30">
+</div>
+</div>
+<input id="test-title" class="input" placeholder="Mock Test title">
+<div id="questions"></div>
+<button class="btn secondary" onclick="addQuestion()">+ Question जोड़ें</button>
+<button class="btn primary" id="test-save" onclick="saveTest()">Create Test</button>
+<button class="btn secondary" onclick="cancelTestEdit()">Clear</button>
+<div id="test-list"></div>
+</section>
+</main>
+
+<script>
+const firebaseConfig={
+apiKey:"AIzaSyDCVfvVxMNJQLGWZQsT6XBqvcVkltpkMuA",
+authDomain:"learn-with-unique-educate.firebaseapp.com",
+projectId:"learn-with-unique-educate",
+storageBucket:"learn-with-unique-educate.firebasestorage.app",
+messagingSenderId:"64004571178",
+appId:"1:64004571178:web:8b528a06ec0084aa458353",
+measurementId:"G-WXEGX4Y38V"
+};
+if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth(),db=firebase.firestore(),storage=firebase.storage();
+let adminUid=null,editingMaterialId=null,editingTestId=null;
+
+function status(msg,ok=false){
+ const el=document.getElementById("status"); el.textContent=msg; el.className="status "+(ok?"ok":"err"); el.style.display="block";
+}
+function esc(v){return String(v??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#039;")}
+function escAttr(v){return esc(v)}
+function updateFileAccept(){document.getElementById("material-file").accept=document.getElementById("material-type").value==="pdf"?".pdf,application/pdf":"video/*"}
+
+auth.onAuthStateChanged(async user=>{
+ if(!user){location.href="index.html";return}
+ try{
+  const snap=await db.collection("users").doc(user.uid).get();
+  if(!snap.exists || snap.data().role!=="admin"){localStorage.removeItem("userRole");location.href="home.html";return}
+  adminUid=user.uid; document.getElementById("admin-email").textContent=user.email||"Administrator";
+  localStorage.setItem("userRole","admin");localStorage.setItem("userUid",user.uid);
+  updateFileAccept();loadMaterials();loadTests();
+ }catch(e){console.error(e);status("Admin verification failed: "+e.message)}
+});
+
+async function logoutAdmin(){try{await auth.signOut();localStorage.clear();location.href="index.html"}catch(e){status(e.message)}}
+
+async function saveMaterial(){
+ if(!adminUid)return;
+ const target=document.getElementById("material-target").value,type=document.getElementById("material-type").value;
+ const title=document.getElementById("material-title").value.trim(),url=document.getElementById("material-url").value.trim(),file=document.getElementById("material-file").files[0];
+ if(!title){status("Material title भरें।");return}
+ if(!editingMaterialId && !file && !url){status("File upload या URL दें।");return}
+ if(file && type==="pdf" && !(file.type==="application/pdf"||file.name.toLowerCase().endsWith(".pdf"))){status("PDF type की file चुनें।");return}
+ if(file && type==="video" && !file.type.startsWith("video/")){status("Video type की file चुनें।");return}
+ const btn=document.getElementById("material-save");btn.disabled=true;btn.textContent="Saving...";
+ try{
+  let data={title,fileType:type,target,category:target,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:adminUid};
+  if(editingMaterialId){
+   const ref=db.collection("studyMaterial").doc(editingMaterialId),snap=await ref.get();
+   if(!snap.exists)throw new Error("Material नहीं मिला।");
+   const old=snap.data();
+   data.link=url||old.link||old.fileUrl||"";
+   data.externalLink=url||old.externalLink||"";
+   if(file){
+    if(old.storagePath){try{await storage.ref(old.storagePath).delete()}catch(e){}}
+    const path="studyMaterial/"+type+"/"+target+"/"+Date.now()+"_"+clean(file.name);
+    const task=storage.ref(path).put(file);
+    const uploaded=await new Promise((resolve,reject)=>task.on("state_changed",()=>{},reject,async()=>resolve(await task.snapshot.ref.getDownloadURL())));
+    data.link=uploaded;data.fileUrl=uploaded;data.storagePath=path;data.fileName=file.name;data.source="firebase-storage";
+   }
+   await ref.update(data);status("Material update हो गया।",true);
+  }else{
+   data.createdBy=adminUid;data.createdAt=firebase.firestore.FieldValue.serverTimestamp();
+   if(file){
+    const path="studyMaterial/"+type+"/"+target+"/"+Date.now()+"_"+clean(file.name);
+    const task=storage.ref(path).put(file);
+    const uploaded=await new Promise((resolve,reject)=>task.on("state_changed",()=>{},reject,async()=>resolve(await task.snapshot.ref.getDownloadURL())));
+    data.link=uploaded;data.fileUrl=uploaded;data.storagePath=path;data.fileName=file.name;data.source="firebase-storage";
+   }else{data.link=url;data.externalLink=url;data.fileUrl="";data.storagePath="";data.fileName="";data.source="external-url"}
+   await db.collection("studyMaterial").add(data);status("Material upload हो गया।",true);
+  }
+  cancelMaterialEdit();loadMaterials();
+ }catch(e){console.error(e);status("Material save error: "+e.message)}
+ finally{btn.disabled=false;btn.textContent=editingMaterialId?"Update Material":"Upload / Save Material"}
+}
+function clean(n){return n.replace(/[^a-zA-Z0-9._-]/g,"_")}
+async function loadMaterials(){
+ const target=document.getElementById("material-target").value,list=document.getElementById("material-list");list.innerHTML="<p class='small'>Loading...</p>";
+ try{
+  const snap=await db.collection("studyMaterial").where("target","==",target).get();list.innerHTML="";
+  if(snap.empty){list.innerHTML="<p class='small'>इस target पर कोई material नहीं है।</p>";return}
+  snap.forEach(doc=>{const x=doc.data(),link=x.link||x.fileUrl||"";list.innerHTML+=`<div class="item"><div class="item-top"><div><h4>${esc(x.title||"Untitled")}</h4><p>${esc(x.fileType||"")}</p><p>${esc(link)}</p></div></div><div class="actions">${link?`<a class="btn secondary" href="${escAttr(link)}" target="_blank" rel="noopener">Open</a>`:""}<button class="btn secondary" onclick="editMaterial('${doc.id}')">Edit</button><button class="btn danger" onclick="deleteMaterial('${doc.id}')">Delete</button></div></div>`});
+ }catch(e){console.error(e);list.innerHTML="<p class='small'>Material load error.</p>";status(e.message)}
+}
+async function editMaterial(id){
+ const snap=await db.collection("studyMaterial").doc(id).get();if(!snap.exists){status("Material नहीं मिला।");return}
+ const x=snap.data();editingMaterialId=id;
+ document.getElementById("material-target").value=x.target||"Class 1";document.getElementById("material-type").value=x.fileType||"pdf";
+ document.getElementById("material-title").value=x.title||"";document.getElementById("material-url").value=x.externalLink||((x.source==="external-url")?(x.link||""):"");
+ document.getElementById("material-file").value="";updateFileAccept();document.getElementById("material-save").textContent="Update Material";window.scrollTo({top:0,behavior:"smooth"});
+}
+function cancelMaterialEdit(){editingMaterialId=null;document.getElementById("material-title").value="";document.getElementById("material-url").value="";document.getElementById("material-file").value="";document.getElementById("material-save").textContent="Upload / Save Material"}
+async function deleteMaterial(id){
+ if(!confirm("क्या इस PDF/Video को delete करना है?"))return;
+ try{const ref=db.collection("studyMaterial").doc(id),snap=await ref.get();if(!snap.exists)return;const x=snap.data();if(x.storagePath)try{await storage.ref(x.storagePath).delete()}catch(e){console.warn(e)}await ref.delete();status("Material delete हो गया।",true);loadMaterials()}catch(e){status("Delete error: "+e.message)}
+}
+
+function addQuestion(data={}) {
+ const box=document.getElementById("questions"),n=box.children.length+1;
+ const q=document.createElement("div");q.className="question";
+ q.innerHTML=`<strong>Question ${n}</strong><textarea class="textarea q-text" placeholder="Question">${esc(data.question||"")}</textarea>
+ <input class="input q-opt" placeholder="Option 1" value="${escAttr((data.options||[])[0]||"")}">
+ <input class="input q-opt" placeholder="Option 2" value="${escAttr((data.options||[])[1]||"")}">
+ <input class="input q-opt" placeholder="Option 3" value="${escAttr((data.options||[])[2]||"")}">
+ <input class="input q-opt" placeholder="Option 4" value="${escAttr((data.options||[])[3]||"")}">
+ <select class="select q-correct"><option value="0">Correct: Option 1</option><option value="1">Correct: Option 2</option><option value="2">Correct: Option 3</option><option value="3">Correct: Option 4</option></select>
+ <button class="btn danger" type="button" onclick="this.parentElement.remove();renumberQuestions()">Remove Question</button>`;
+ box.appendChild(q);if(data.correctAnswer!==undefined)q.querySelector(".q-correct").value=String(data.correctAnswer);
+}
+function renumberQuestions(){document.querySelectorAll(".question strong").forEach((x,i)=>x.textContent="Question "+(i+1))}
+function readQuestions(){
+ return [...document.querySelectorAll(".question")].map(q=>({question:q.querySelector(".q-text").value.trim(),options:[...q.querySelectorAll(".q-opt")].map(x=>x.value.trim()),correctAnswer:Number(q.querySelector(".q-correct").value)})).filter(x=>x.question&&x.options.every(Boolean));
+}
+async function saveTest(){
+ const title=document.getElementById("test-title").value.trim(),target=document.getElementById("test-target").value,time=Number(document.getElementById("test-time").value),questions=readQuestions();
+ if(!title||!time){status("Test title और time भरें।");return}if(!questions.length){status("कम से कम एक पूरा question जोड़ें।");return}
+ const btn=document.getElementById("test-save");btn.disabled=true;btn.textContent="Saving...";
+ try{
+  const data={title,target,time,qcount:questions.length,questions,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:adminUid};
+  if(editingTestId){await db.collection("tests").doc(editingTestId).update(data);status("Test update हो गया।",true)}
+  else{data.createdBy=adminUid;data.createdAt=firebase.firestore.FieldValue.serverTimestamp();await db.collection("tests").add(data);status("Mock Test create हो गया।",true)}
+  cancelTestEdit();loadTests();
+ }catch(e){console.error(e);status("Test save error: "+e.message)}
+ finally{btn.disabled=false;btn.textContent=editingTestId?"Update Test":"Create Test"}
+}
+async function loadTests(){
+ const list=document.getElementById("test-list");list.innerHTML="<p class='small'>Loading tests...</p>";
+ try{
+  const snap=await db.collection("tests").get();list.innerHTML="";
+  if(snap.empty){list.innerHTML="<p class='small'>अभी कोई test नहीं है।</p>";return}
+  snap.forEach(doc=>{const x=doc.data();list.innerHTML+=`<div class="item"><div class="item-top"><div><h4>${esc(x.title||"Mock Test")}</h4><p>Target: ${esc(x.target||"")} • Questions: ${Number(x.qcount||0)} • Time: ${Number(x.time||0)} min</p></div></div><div class="actions"><button class="btn secondary" onclick="editTest('${doc.id}')">Edit</button><button class="btn danger" onclick="deleteTest('${doc.id}')">Delete</button></div></div>`});
+ }catch(e){list.innerHTML="<p class='small'>Test load error.</p>";status(e.message)}
+}
+async function editTest(id){
+ const snap=await db.collection("tests").doc(id).get();if(!snap.exists){status("Test नहीं मिला।");return}
+ const x=snap.data();editingTestId=id;document.getElementById("test-target").value=x.target||"Class 1";document.getElementById("test-title").value=x.title||"";document.getElementById("test-time").value=x.time||"";document.getElementById("questions").innerHTML="";(x.questions||[]).forEach(q=>addQuestion(q));document.getElementById("test-save").textContent="Update Test";window.scrollTo({top:document.querySelectorAll(".panel")[1].offsetTop,behavior:"smooth"});
+}
+function cancelTestEdit(){editingTestId=null;document.getElementById("test-title").value="";document.getElementById("test-time").value="";document.getElementById("questions").innerHTML="";document.getElementById("test-save").textContent="Create Test"}
+async function deleteTest(id){
+ if(!confirm("क्या इस Mock Test को delete करना है?"))return;
+ try{await db.collection("tests").doc(id).delete();status("Test delete हो गया।",true);loadTests()}catch(e){status("Test delete error: "+e.message)}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+{
+  "name": "Learn with Unique Educate",
+  "short_name": "Unique Educate",
+  "description": "Learn with Unique Educate - Class 1 to 12 and Competitive Exam Preparation",
+  "lang": "hi",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f6f9",
+  "theme_color": "#1d3557",
+  "orientation": "portrait",
+  "categories": [
+    "education",
+    "learning"
+  ],
+  "icons": [
+    {
+      "src": "icon-192.1.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.1.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "id": "./",
+  "display_override": [
+    "window-controls-overlay",
+    "standalone"
+  ],
+  "shortcuts": [
+    {
+      "name": "Classes",
+      "short_name": "Classes",
+      "url": "./classes.html",
+      "icons": [
+        {
+          "src": "./icon-192.1.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Notes",
+      "short_name": "Notes",
+      "url": "./notes.html",
+      "icons": [
+        {
+          "src": "./icon-192.1.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Tests",
+      "short_name": "Tests",
+      "url": "./test.html",
+      "icons": [
+        {
+          "src": "./icon-192.1.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}
